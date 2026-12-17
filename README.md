@@ -28,4 +28,4 @@ Each group awards 4 points for Recall/Understand, 6 for Application and 10 for H
 | 70% to under 85% | Clever Builder |
 | 85% or higher | Master Inventor |
 
-The narration script follows the displayed answer order. See narration.js and vo/VO_SCRIPT.csv. The voice is eSpeak NG (English US, f3). Listen plays the introduction. Starting the assessment enables automatic narration and lowers music volume during speech.
+The narration script follows the displayed answer order. See narration.js and vo/VO_SCRIPT.csv. The voice is Microsoft Zira Desktop. Listen plays the introduction. Starting the assessment enables automatic narration and lowers music volume during speech.
