@@ -119,21 +119,18 @@ function resultRows(s){
 
 const CORRECT_AT=[1,2,0,2,0,1,0,1,2,1,2,0,2,0,1,0,1,2];
 const UI=widgets("pin drop stairs carousel chat padlock tabs slider swipe thumbs switches dropdown stamp bars bin ballot hold connect");
-const PROJECT="School Maker Fair", MISSION="Design a fair where every visitor can find a project, make something and take a kit home.";
 const SECTIONS=[
-  ["Visitor voices","Empathise","#137664",0,"You mapped visitors’ own words and spotted a shared need."],
-  ["The fair brief","Define","#ac4a1a",1,"You turned a queue at the kit counter into a problem you can investigate."],
-  ["Hall plan","Ideate","#3563bb",2,"You placed two activity tables and planned a route through the hall."],
-  ["Fair website","Prototype","#7841ad",6,"Your website connects visitors to the activity map you designed."],
-  ["Reusable kit","Test","#b22e64",5,"Your kit has a feature to test, a carrying handle and a reusable fastening."],
-  ["Cause detective","Refine","#2d6c83",7,"You traced a delay and planned how to check the evidence."]
+  ["Listening Treehouse","Empathise","#137664",0,"You collected three stamps by exploring how users express their needs."],
+  ["Magnifier Meadow","Define","#ac4a1a",1,"You explored how the four Ws and one H help define a problem."],
+  ["Blueprint Barn","Ideate","#3563bb",2,"You explored how people find their way around a space."],
+  ["Screen Studio","Prototype","#7841ad",6,"You explored how wireframes help people move between sections."],
+  ["Testing Playground","Test","#b22e64",5,"You explored how feedback helps designers improve a prototype."],
+  ["Root Cave","Refine","#2d6c83",7,"You explored how to trace the root cause of a problem."]
 ].map(([name,stage,col,symbol,gain],i)=>({name,stage,col,symbol,gain,topic:ILM_NAMES[i],short:stage}));
 const REWARDS=["Curious Explorer","Young Tinkerer","Clever Builder","Master Inventor"];
 const PRIZE=awards(2);
-const COPY={...commonCopy,unit:"Workshop",rewardLabel:"Journal level",finished:"Your maker fair is ready. You can look through all six designs before you submit."};
-function notebook(html){
-  return '<div class="rings">'+"<i></i>".repeat(11)+'</div>'+html;
-}
+const COPY={...commonCopy,unit:"Workshop",rewardLabel:"Journal level",finished:"You’ve collected all 18 stamps in your journal!"};
+
 function stamp(k,q,fresh){
   const sec=SECTIONS[k];
   return `<svg class="stamp${fresh?" fresh":""}" style="color:${sec.col};transform:rotate(${[-8,7,-4][q%3]}deg)" viewBox="0 0 120 120" aria-hidden="true">
@@ -142,323 +139,95 @@ function stamp(k,q,fresh){
     <g transform="translate(30 21) scale(2.5)" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">${GLYPHS[sec.symbol]}</g>
     <g fill="currentColor">${[-1,0,1].map(n=>`<path transform="translate(${60+16*n} ${92-3*Math.abs(n)})" d="M0-7 2-2 7-2 3 1 4 6 0 3-4 6-3 1-7-2-2-2Z"/>`).join("")}</g></svg>`;
 }
+const tink='<img class="tink" src="img/tink.png" alt="Tink, your robot inventor">';
+function notebook(html){
+  return `<div class="rings">${"<i></i>".repeat(11)}</div>${html}`;
+}
+function drawCover(final=false){
+  const list=SECTIONS.map((s,k)=>`<li style="--c:${s.col}">${final?stamp(k,k,false):icon(s.symbol)}${s.name}</li>`).join("");
+  block(notebook(`<div class="cover">
+    <div class="label"><small>END OF SKILL</small><h2>Innovator’s Journal</h2></div>
+    <div class="art">${tink}
+      <svg class="doodles" viewBox="0 0 660 390" aria-hidden="true" fill="none" stroke="#573650" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M26 292q85-28 58-55c-27-27-62 86 61 53" stroke-dasharray="8 12"/>
+        <path d="m126 279 23 10-18 17M90 50l17 26m-58 7 29 15m-46 34 36-3M526 242q91-61 80 1t-21 5q0-26 55-44" stroke-dasharray="11 11"/>
+        <path fill="#fff4bf" d="M520 71l105-28-49 88-14-33-42-27Zm42 27 63-55-75 46-6 26 18-17Z"/>
+        <path d="M50 182h30m-15-15v30m491 119h42m-21-21v42" stroke="#fffcdd" stroke-width="9"/>
+      </svg><span class="hello">${final?"We did it!":"Hi, I’m Tink!"}</span></div>
+    <ul class="stops">${list}</ul>
+  </div>`),`Innovator’s Journal with Tink. ${final?"All six workshops completed.":SECTIONS.map(s=>s.name).join(", ")}`);
+}
+function drawBook(k,done,fresh){
+  const s=SECTIONS[k];
+  const slots=Array.from({length:3},(_,j)=>{
+    const q=START[k]+j;
+    return q<done?stamp(k,q,fresh&&done===q+1):`<span class="blank">${j+1}</span>`;
+  }).join("");
+  block(notebook(`<div class="leaf" style="--c:${s.col}">
+    <small>Workshop ${k+1} of 6 · ${s.stage}</small><h2>${s.name}</h2>
+    <div class="landscape">${scene(k)}${tink}</div>
+    <div class="prints">${slots}</div></div>`),
+    `${s.name}, ${done-START[k]} of 3 stamps. ${s.topic}`);
+}
 function drawResults(s){
   block(notebook(`<div class="leaf summary"><small>Your journal</small><h2>Workshop scores</h2>${resultRows(s)}</div>`),
     SECTIONS.map((sec,k)=>`${sec.name}, ${s.ilm[k].p} of 20`).join(". "));
 }
 
-
-// Each entry is one earned piece. Its positions are design decisions, independent of quiz correctness.
-const PIECES=[
-  ["Visitor quote",0,"“I’m shy about joining in.”","Pin this visitor’s words where your team could help them feel welcome.","Invitation|Welcome desk|Activity table","Show a smiling maker on the invitation.|Ask a greeter to introduce new visitors.|Give beginners a partner at the table."],
-  ["Feedback note",0,"“What do I do first?”","Choose where to add a first-step reminder for this visitor.","Invitation|Welcome desk|Activity table","Print the first step before the visit.|Show one starting point at check-in.|Put an example beside the materials."],
-  ["Shared need",2,"Several visitors wait for help before they begin.","Mark the moment when an example would help people start on their own.","Invitation|Welcome desk|Activity table","Send a picture of a finished model.|Show a short demonstration at the desk.|Leave a sample that visitors can handle."],
-  ["Why clue",1,"The line at the kit counter is growing.","Put the magnifier on one possible reason to investigate.","Tiny labels|Mixed supplies|One helper","Can visitors read the labels from the line?|Watch how long it takes to find each part.|Count how many visitors one helper serves."],
-  ["Problem note",0,"First-time makers need their kits.","Place the note on the part of the queue you want to improve.","Finding a kit|Collecting parts|Getting help","Observe how visitors choose a kit.|Time how long it takes to fill a box.|Watch who has to wait for a helper."],
-  ["Action plan",5,"Try a small change at the counter.","Choose a first experiment. Your team will see the steps in the brief.","Label trial|Sorting trial|Buddy trial","Print large labels, then time five visits.|Sort parts into trays, then time collection.|Pair two helpers, then count the queue."],
-  ["Robot table",8,"A robot demo needs space for a small crowd.","Place the demo table on your hall plan. Keep the central aisle free."],
-  ["Visitor route",9,"Visitors need a way in and a way out.","Drag the route marker onto an entrance. Watch the path connect to the exit.","Left entrance|Lower entrance|Right entrance","Visitors enter on the left and leave on the right.|Visitors enter below and turn towards the right exit.|Visitors enter on the right and leave on the left."],
-  ["Craft table",10,"Makers want to go from robots to paper crafts.","Position the craft table along the main route. Try moving either table."],
-  ["Navigation",6,"People are looking for the fair map.","Place the menu along an edge of your website preview.","Top|Left|Bottom","The menu sits above the map.|The map has a menu down its left side.|The menu stays near a visitor’s thumbs."],
-  ["Map shortcut",9,"Visitors lose their way between pages.","Add a link back to the hall map. Decide which page needs it most.","Welcome|Projects|Kit guide","Visitors can plan a route as soon as they arrive.|Makers can find the table for a project.|Visitors can locate the kit counter from the guide."],
-  ["Kit counter",4,"Visitors need to collect supplies without blocking the aisle.","Place the kit counter on your website’s live hall map. It uses your earlier layout."],
-  ["Test marker",1,"Ask a visitor to try your kit box.","Mark the part you want to watch as they open, carry or put away the box.","Top flap|Front panel|Side seam","Watch how easily they lift the lid.|Watch where they look for the opening.|Watch whether the sides hold together."],
-  ["Carry handle",11,"“I like carrying my kit, but the plastic bag is wasteful.”","Fit a reusable cloth handle to your box. Try different carrying positions.","Left side|Top|Right side","Try carrying it in your left hand.|Try lifting the box with its weight centred.|Try carrying it in your right hand."],
-  ["Fastener",12,"The box should open and close many times.","Add a reusable fastening. Look at how it changes the box.","Loop|Clip|Band","A cord loop slips over a button.|A clip can snap shut after each visit.|A stretch band holds the lid in place."],
-  ["Cause finder",1,"The team handed out kits late.","Follow one possible explanation for the delay. You can switch branches.","Missing parts|Unclear jobs|Slow handover","Some parts were still in storage.|Two people packed the same box.|Finished boxes waited at the wrong desk."],
-  ["Why trail",3,"One explanation can lead to another question.","Choose a lead to follow. Trace five whys down your branch.","Team routine|Instructions|Planning","Ask who checks the kits before opening.|Check what the team’s guide actually says.|Find out when the team practised the handover."],
-  ["Evidence pin",5,"Two helpers remember the delay differently.","Attach a way to compare their stories before settling on a cause.","Watch a trial|Check records|Ask the team","Repeat the handover and note where time is lost.|Compare the packing list with time logs.|Ask each helper separately, then compare accounts."]
-];
-
-// Draw each learner's actual work at the same scale in the editor, gallery and saved portfolio.
-const work=Array(18).fill(null);
-const parts=PIECES.map(([name,symbol,brief,action,labels="",tips=""])=>({
-  name,symbol,brief,action,labels:labels.split("|"),tips:tips.split("|")
-}));
-const pen="#222549",muted="#586585",mint="#54dbc0",gold="#ffca4b",peach="#ff856c",lilac="#af9cf7";
-GLYPHS.push(
-  '<rect x="3" y="6" width="18" height="14" rx="4"/><path d="M12 6V2h3M8 11v2m8-2v2m-6 3h4M1 11v5m22-5v5"/>',
-  '<path d="M2 5h10a3 3 0 0 1 0 6H8a4 4 0 0 0 0 8h14m-4-4 4 4-4 4"/><circle cx="3" cy="5" r="2"/>',
-  '<path d="m2 3 20 5-7 13-4-7-8 3 4-7ZM7 10l15-2-11 6M7 10l4 4"/>',
-  '<path d="M4 10q0-8 8-8t8 8M3 9h18v12H3ZM9 9v3m6-3v3"/>',
-  '<path d="M12 2 3 6v6q0 6 9 10 9-4 9-10V6ZM8 12l3 3 5-6"/>',
-  '<path d="M5 22V3q4-2 8 0t7 0v10q-3 2-7 0t-8 0"/>',
-  '<circle cx="8" cy="7" r="4"/><path d="M1 21v-2q0-6 7-6t7 6v2Zm15-18q7 4 0 8m2 3q5 0 5 7h-4"/>',
-  '<path d="M3 12 12 3l9 9m-18 8 9-9 9 9"/>',
-  '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="currentColor"/>'
-);
-const box=(x,y,w,h,fill="#fff",r=18,line="none",sw=3)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${line}" stroke-width="${sw}"/>`;
-const dot=(x,y,r,fill,line="none",sw=3)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${line}" stroke-width="${sw}"/>`;
-const pathD=(d,col=pen,w=4,fill="none",extra="")=>`<path d="${d}" stroke="${col}" stroke-width="${w}" fill="${fill}" ${extra}/>`;
-const tx=(x,y,t,size=26,col=pen,anchor="middle",weight=800)=>`<text x="${x}" y="${y}" font-size="${size}" fill="${col}" text-anchor="${anchor}" font-weight="${weight}">${esc(t)}</text>`;
-const glyph=(i,x,y,s,col=pen)=>`<g transform="translate(${x-s/2} ${y-s/2}) scale(${s/24})" color="${col}" fill="none" stroke="currentColor" stroke-width="1.9">${GLYPHS[i]}</g>`;
-const group=(x,y,html,scale=1)=>`<g transform="translate(${x} ${y}) scale(${scale})">${html}</g>`;
-const many=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join("");
-const flat=(x,y,w,h,fill="#fff",r=18)=>box(x,y+6,w,h,"#25265022",r)+box(x,y,w,h,fill,r,pen,3);
-const accent=i=>[gold,mint,lilac][i%3];
-function choiceLabel(i,v){
-  if(v==null)return "Unplaced";
-  if(parts[i].labels.length>1)return parts[i].labels[v];
-  if(LEVEL===3&&i>=3&&i<6)return "Space "+(v+1);
-  return ["Front left","Front centre","Front right","Back left","Back centre","Back right"][v];
-}
-function describe(i,v){
-  if(v==null)return parts[i].action;
-  if(parts[i].tips[v])return parts[i].tips[v];
-  if(LEVEL===3&&i>=3&&i<6)return ["Watch how players interpret this space.","Both players advance one extra space here.","The player behind catches up with the leader here."][i-3]+" Try a round to see it in action.";
-  const other=LEVEL===2?(i===6?8:6):(i===9?11:9);
-  if(work[other]!=null){
-    const d=Math.abs(v%3-work[other]%3);
-    if(LEVEL===3)return d===0?"The signal and seats line up. Check that everyone can see the cue.":"Check the view from the seats. Try moving the display closer.";
-    return d===0?"The tables share a stopping point. Could a queue form here?":"The stops are spread out along the aisle. Follow the route between them.";
-  }
-  return "The aisle stays clear here. Try another position and compare the view.";
-}
-function placed(i,html,enable=true){
-  return enable?`<g data-piece="${i}" class="mounted" aria-label="${esc(parts[i].name)}">${html}</g>`:html;
-}
-function target(i,v,x,y,w,h,label,content="",r=20){
-  const on=work[i]===v,c=SECTIONS[Math.floor(i/3)].col;
-  return `<g class="destination${on?" chosen":""}" role="button" tabindex="0" data-target="${v}" ${on?'data-piece="'+i+'"':""} aria-pressed="${on}" aria-label="${esc(label)}">
-    <rect class="hit" x="${x}" y="${y}" rx="${r}" width="${w}" height="${h}" stroke="${on?pen:c}" fill="${on?accent(i):"#ffffffef"}" stroke-width="${on?5:3}" stroke-dasharray="${on?"none":"10 7"}"/>
-    ${content||tx(x+w/2,y+h/2+9,label,27)}
-    ${on?dot(x+w-8,y+7,19,pen)+pathD(`M${x+w-17} ${y+7}l6 6 12-13`,"white",4):""}
-  </g>`;
-}
-function variants(a,render=null){
-  if(a<0)return "";
-  return many(3,j=>{
-    const x=30+j*388,t=parts[a].labels[j];
-    return target(a,j,x,474,362,102,t,(render?render(j,x+57,525):glyph(parts[a].symbol,x+56,525,47))+tx(x+212,535,t,t.length>14?24:t.length>12?26:29));
-  });
-}
-function legend(k,y=512){
-  return many(3,j=>{
-    const i=k*3+j,x=23+j*390;
-    return box(x,y,370,72,"#ffffffdf",18)+dot(x+37,y+36,26,accent(i))+glyph(parts[i].symbol,x+37,y+36,32)+tx(x+78,y+44,choiceLabel(i,work[i]),25,pen,"start");
-  });
-}
-function art(k,a=-1){
-  const junior=LEVEL===2;
-  const sheet=(junior?[voices,brief,hall,website,kit,whyTree]:[voices,trackGame,controller,classroom,watch,testLab])[k];
-  return `<svg class="drawing" viewBox="0 0 1200 600" xmlns="http://www.w3.org/2000/svg" font-family="Nunito,Arial,sans-serif" stroke-linejoin="round" stroke-linecap="round" role="${a<0?"img":"group"}" aria-label="${esc(SECTIONS[k].name)}">
-    ${box(0,0,1200,600,junior?"#fff7df":"#eef1ff",24)}
-    ${sheet(a)}</svg>`;
-}
-function portrait(x,y){
-  return group(x,y,dot(0,0,61,"#a4eee1")+pathD("M-40 25Q-56-53 0-50Q55-52 44 25Z",pen,4,pen)+
-    pathD("M-45 40Q0-2 45 40Q0 80-45 40",pen,3,lilac)+dot(0,0,33,"#e59964",pen)+
-    pathD("M-32 -9Q-8-8 1-28Q14-13 34-11Q29-44-8-41Z",pen,4,pen)+
-    pathD("M-13 0v5M13 0v5M-7 14q7 7 14 0",pen,4));
-}
-function voices(a){
-  const junior=LEVEL===2;
-  const rows=junior?["“I’m shy about joining in.”","“What do I do first?”","Many wait for help."]:["“I want to belong.”","Likes a challenge, passes","Speed vs thinking time"];
-  const heads=parts[0].labels;
-  let svg=box(24,21,1152,143,"white",25)+portrait(107,91)+tx(192,80,junior?"Anya’s first fair":"Mira’s first game",38,pen,"start")+
-    tx(192,123,junior?"How can we help visitors get started?":"How can every player feel included?",29,muted,"start",600);
-  svg+=pathD("M400 213H1040","#9fabc3",4);
-  return svg+many(3,j=>{
-    const x=294+j*295;
-    return box(x,184,275,61,"#fff",30)+glyph((junior?[0,6,8]:[4,13,15])[j],x+37,214,35)+tx(x+158,224,heads[j],26);
-  })+many(3,j=>{
-    const y=272+j*104;
-    return glyph(parts[j].symbol,53,y+40,43)+tx(89,y+49,parts[j].name,25,pen,"start")+
-      many(3,v=>{
-        const x=294+v*295;
-        const note=tx(x+137,y+48,rows[j],rows[j].length>21?20:23);
-        if(a===j)return target(a,v,x,y,275,82,heads[v],work[j]===v?note:glyph(16,x+137,y+41,33,"#7784a7"));
-        if(work[j]===v)return placed(j,flat(x,y,275,82,accent(j),12)+note,a>=0);
-        return box(x,y,275,82,"#ffffff99",15,"#cdd1dd",2);
-      });
-  });
-}
-function brief(a){
-  let s=flat(38,28,1124,387,"#fffefa",24)+box(65,50,520,72,"#d6f4ec")+box(607,50,525,72,"#e5e4ff")+
-    tx(325,95,"Who   ·   First-time makers",30)+tx(870,95,"Where   ·   Kit counter",30);
-  const data=[
-    ["Visitors can’t read the labels.","The parts are all mixed up.","One helper serves everyone."],
-    ["It takes too long to choose a kit.","It takes too long to collect parts.","Makers wait too long for advice."],
-    ["Enlarge labels and time five visits.","Sort parts and time collection.","Pair helpers and count the queue."]
+// Six illustrated workshop pages. The robot sits over the garden in the foreground.
+function scene(k){
+  const trees=`<g fill="#148971"><path d="M-28 280 18 135l50 145Zm505 0 48-172 53 172Zm66 0 60-200 65 200Z"/>
+    <path d="M14 279v-78m512 78v-89m75 89v-99"/></g>`;
+  const sky=`<rect width="640" height="330" fill="#b8eaf1" stroke="none"/>
+    <circle cx="506" cy="63" r="36" fill="#ffd351"/>
+    <path d="M-7 86h158q1-22-26-24-3-44-50-26-27-17-38 18-43-8-44 32Zm373 15h88q-6-21-24-15-16-32-39 0-22-6-25 15Z" fill="#fffdf0" stroke="none"/>
+    <path d="M-12 216Q68 139 211 210T443 195Q551 134 667 181V345H-12" fill="#96d386" stroke="none"/>
+    ${trees}<path d="M-5 281Q162 224 303 257T645 230V345H-5" fill="#b9dd6f"/>`;
+  const scenes=[
+    `<path fill="#a96139" d="M154 277q55-50 31-127l-66-62 22-20 71 58 83-84 26 24-83 99q-8 76 39 112Z"/>
+    <path fill="#3cb37a" d="M95 165C-22 126 50 5 124 48c14-63 118-72 146-21 64-55 120 1 114 37 86-9 93 124-32 101Z"/>
+    <path fill="#ffca78" d="M129 102h209v98H129Z"/><path d="M106 110 231 38l132 72Z" fill="#f96b51"/>
+    <path d="M113 199h253v15H113Zm43-71h49v42h-49Zm94 70v-70h49v70M181 128v42m-25-21h48" fill="#fffae0"/>
+    <path d="M309 214l-18 88m64-88-18 88m-28-71h40m-47 23h42m-48 23h44"/>
+    <path fill="#fff" d="M379 48h84q16 0 16 16v47q0 16-16 16h-50l-29 20v-20q-21 0-21-16V64q0-16 16-16Z"/>
+    <path d="M390 89h4m23 0h4m23 0h4" stroke-width="12"/>`,
+    `<path d="M187 270Q190 191 153 161m35 89q19-59 52-67M59 294v-99" stroke="#37794e" stroke-width="9"/>
+    <g fill="#fff8f1">${[["151",139],["251",165],["59",185]].map(([x,y])=>`<g transform="translate(${x} ${y})">${[0,72,144,216,288].map(a=>`<ellipse transform="rotate(${a})" cy="-25" rx="16" ry="25"/>`).join("")}<circle r="19" fill="#ffce42"/></g>`).join("")}</g>
+    <path d="M321 184 428 287" stroke-width="48"/><path d="M321 184 428 287" stroke="#ff9a50" stroke-width="36"/>
+    <circle cx="260" cy="125" r="103" fill="#87e3ee" fill-opacity=".45"/><circle cx="260" cy="125" r="96" stroke="#197e9a" stroke-width="10"/>
+    <path d="M190 97q10-33 52-45" stroke="#fff" stroke-width="12"/>
+    <path d="M391 101q-12-31 22-33t13 38l-13 12v12m0 19v1" stroke-width="12"/>`,
+    `<path d="M63 267V116l40-58 110-42 104 42 36 58v151Z" fill="#ee6652"/>
+    <path d="m47 120 47-71 119-43 114 43 46 71" stroke-width="16"/>
+    <path d="M98 267V136h120v131m-120-131 120 131m0-131L98 267M174 66h70v40h-70Z" fill="#ffdd99" stroke="#fff6db" stroke-width="8"/>
+    <g transform="rotate(7 330 180)"><rect x="247" y="115" width="226" height="163" rx="8" fill="#3476c4"/>
+    <path stroke="#fff" stroke-width="4" d="M270 138h176v112H270Zm57 0v39h-57m57 29v44m36-112v68h83m-50 0v44"/>
+    <path stroke="#ffe063" stroke-dasharray="7 10" d="M285 220h24v-28h37v36h29"/></g>`,
+    `<path fill="#f8b462" d="M0 263h640v44H0Z"/><path fill="#a7a6db" d="M217 193h85v68H217Z"/>
+    <rect x="71" y="27" width="375" height="207" rx="16" fill="#4d4280"/><rect x="88" y="44" width="341" height="160" rx="6" fill="#fff"/>
+    <path fill="#b7a5f6" d="M103 59h309v27H103Zm0 43h81v84h-81Z"/><path d="M200 102h112v84H200Z" fill="#62cfbd"/>
+    <path d="M327 106h78m-78 24h53m-53 25h73m-73 24h48M175 263h168" stroke-width="8"/>
+    <path d="M273 126 357 161l-33 9 23 34-24 15-20-36-18 28Z" fill="#ffd74c"/>`,
+    `<path fill="#ffc84a" d="M38 287q104 0 139-151h106v30h-79Q154 311 38 310Z"/>
+    <path d="M180 126V75h90v59m-90 16v120m93-120v120m-90-66h85m-85 33h85" stroke-width="11"/>
+    <path d="M145 81 224 24l78 57Z" fill="#e85a62"/>
+    <path d="m292 272 64-194h80l70 194m-150-194-31 194m111-194 37 194" stroke="#354374" stroke-width="12"/>
+    <path d="M375 78v127m47-127v127"/><rect x="357" y="204" width="81" height="18" rx="5" fill="#ff7984"/>
+    <circle cx="216" cy="280" r="36" fill="#ff7f4c"/><path d="M181 276h70m-35-32q-28 33 0 72"/>`,
+    `<rect width="640" height="330" fill="#53477e"/><path fill="#32295d" d="M50 310Q125 78 300 71t260 239Z"/>
+    <path fill="#b87a51" d="M-10-5h660v65Q410 33 338 58L300 117l-6 57-19-44-58 49 25-59-56 10-63 44 32-55 65-24 21-40Q137 29-10 56Z"/>
+    <path d="M294 120 365 165l26 67m-26-67 83 4m-24-12 30-43" stroke="#e8a772" stroke-width="15"/>
+    <path d="M-10 285q160-36 299 10t363-27v80H-10Z" fill="#8a699f"/>
+    <path fill="#6de6dc" d="m69 283-24-50 10-38 38 30 12 58 32-78 36-9-9 43-36 49Z"/>
+    <path d="M188 272h100l-17-85h-66Z" fill="#ffe57a"/><path d="M194 185h86m-88 91h96m-77-90q0-55 27-55t30 55" stroke="#fa9950" stroke-width="14"/>
+    <path d="M234 214v32m-17-16h34m-57-49-26-13m133 36 27-12" stroke="#fff" stroke-width="8"/>`
   ];
-  return s+many(3,j=>{
-    const i=j+3,y=148+j*84,v=work[i];
-    return placed(i,box(72,y,194,66,accent(i),14)+tx(169,y+44,["Why","What","How"][j],30)+
-      (v==null?pathD(`M300 ${y+40}h780`,"#c5c9d8",3,"none",'stroke-dasharray="12 10"')+tx(309,y+29,["Possible reason","Problem to tackle","Experiment"][j],23,muted,"start"):
-      tx(299,y+46,data[j][v],32,pen,"start")),v!=null&&a>=0);
-  })+(a<0?legend(1):variants(a));
-}
-function tableItem(i,x,y){
-  const row=parts[i],base=flat(-133,-68,266,136,accent(i),20);
-  let picture=glyph(row.symbol,0,-15,58);
-  if(i===11&&LEVEL===3)picture=many(3,z=>box(-89+65*z,-39,48,44,"white",9,pen)+box(-92+65*z,-5,54,14,peach,6,pen));
-  if(i===6&&LEVEL===2)picture=box(-49,-44,98,56,"white",20,pen)+box(-38,-33,76,33,pen,12)+dot(-17,-18,6,mint)+dot(17,-18,6,mint)+pathD("M0-44V-57")+dot(0,-58,6,peach,pen);
-  if(i===9&&LEVEL===3)picture=box(-60,-50,120,68,pen,10)+pathD("M-39-12h20l9-19 19 35 12-16h20",mint,6);
-  return group(x,y,base+picture+tx(0,51,row.name,25));
-}
-function floor(a,studio=false,web=false){
-  const ids=studio?[9,11]:(web||work[11]!=null)?[6,8,11]:[6,8];
-  const route=studio?0:work[7];
-  const line=route===1?"M412 579V300H1165":route===2?"M1165 300H35":"M35 300H1165";
-  let html=box(28,26,1144,548,"#e4f4ef",30,pen,6)+
-    many(18,j=>pathD(`M${65+63*j} 36v526`,"#badbd3",1.3))+many(9,j=>pathD(`M38 ${60+60*j}h1124`,"#badbd3",1.3))+
-    box(15,242,1170,116,route==null?"#fffdf7":"#fff1b9",16);
-  if(route!=null){
-    html+=pathD(line,"#137c70",9,"none",'stroke-dasharray="17 16" class="routeLine"')+
-      many(4,j=>pathD(`M${224+254*j} 279l${route===2?-22:22} 21 ${route===2?22:-22} 21`,"#137c70",8));
-    if(route===1)html+=box(32,264,352,72,"#fff1b9",8)+tx(195,310,"Main aisle",28);
-    const door=(x,y,label)=>box(x-72,y-33,144,66,pen,17)+tx(x,y+10,label,28,"white");
-    html+=door(route===1?412:route===2?1100:100,route===1?553:300,"IN")+door(route===2?100:1100,300,"OUT");
-  }else html+=tx(600,310,"Main aisle",32,muted);
-  return html+many(6,j=>{
-    const x=226+(j%3)*374,y=j<3?135:457;
-    const id=ids.find(i=>work[i]===j);
-
-    if(id!=null){
-      const table=tableItem(id,x,y);
-      const piece=placed(id,table,a>=0&&(studio||(web?id===11:id!==11)));
-      if(a===id)return target(a,j,x-147,y-81,294,162,choiceLabel(a,j),table);
-      return piece;
-    }
-    if(ids.includes(a))return target(a,j,x-137,y-68,274,136,choiceLabel(a,j),glyph(16,x,y,48,"#667e9b"));
-    return box(x-131,y-66,262,132,"#ffffff66",16,"#9cbfbc",3);
-  })+(a===7?[[28,255],[304,506],[960,255]].map(([x,y],v)=>target(a,v,x,y,217,72,choiceLabel(a,v),tx(x+108,y+45,["From left","From below","From right"][v],25))).join(""):"");
-}
-function hall(a){return floor(a);}
-
-function website(a){
-  const nav=work[9],link=work[10],editingMap=a===11;
-  let s=flat(40,18,1120,editingMap?552:427,"#fff",24)+box(52,29,1096,54,"#e7e5fc",13)+
-    many(3,j=>dot(82+31*j,56,10,[peach,gold,mint][j]))+tx(600,65,"maker.fair / hall-map",25,pen);
-  const pages=["Welcome","Projects","Kit guide"];
-  const row=(j,x,y,w)=>box(x,y,w,56,link===j?gold:"#e6e7fb",13)+tx(x+w/2,y+37,pages[j]+(link===j?"  ↗":""),25);
-  if(nav!=null){
-    s+=placed(9,many(3,j=>row(j,nav===1?67:90+j*345,nav===1?121+j*92:nav===2?(editingMap?496:370):96,nav===1?215:316)),a>=0);
-  }
-  const left=nav===1?299:84,top=nav===0?162:94,scale=editingMap?.54:.39;
-  const map=group(left,top,floor(a,false,true),scale);
-  const xx=left+1200*scale+16;
-  s+=map+glyph(9,xx+85,top+47,68)+tx(xx+85,top+112,"Hall map",30);
-  if(link!=null)s+=placed(10,box(xx-12,top+135,193,82,"#d7f6e9",16)+tx(xx+85,top+166,"Link from",21)+tx(xx+85,top+200,pages[link],25),a>=0);
-  if(a===9)return s+variants(a,(v,x,y)=>box(x-32,y-24,64,48,"white",5,pen)+box(x-27,v===2?y+10:y-18,v===1?11:54,v===1?36:9,lilac,3));
-  if(a===10)return s+variants(a);
-  return s+(a<0?legend(3):"");
-}
-function kit(a){
-  const [test,handle,clasp]=work.slice(12,15);
-  let s=box(306,368,625,54,"#e9d8ba",50)+pathD("M379 150 530 62H900L773 150Z",pen,5,"#ffdc87")+
-    pathD("M773 150 900 62V313L773 405Z",pen,5,"#bc7f4f")+
-    box(379,150,394,255,"#f5bf75",6,pen,5)+box(372,143,408,77,"#ffde94",8,pen,5)+
-    pathD("M780 143 908 58V137L780 220Z",pen,5,"#dfa365")+
-    box(415,263,176,104,"#fffbec",13,pen)+glyph(10,503,314,75,"#376a7b");
-  if(handle!=null){
-    const d=["M380 226C225 130 213 367 379 346","M519 107C519 7 748 7 748 107","M900 172C1068 65 1064 329 901 307"][handle];
-    s+=placed(13,pathD(d,pen,35)+pathD(d,mint,25)+pathD(d,"#fafffb",3,"none",'stroke-dasharray="4 9"'),a>=0);
-  }
-  if(clasp!=null)s+=placed(14,[
-    dot(676,291,27,lilac,pen,5)+pathD("M656 185Q626 340 676 328Q726 340 696 185",pen,12)+box(638,168,76,34,mint,9,pen),
-    box(639,174,74,113,mint,12,pen,5)+box(628,202,96,51,lilac,13,pen,5)+box(651,216,52,20,pen,7),
-    pathD("M628 405V147L756 62H798L675 149V405Z",pen,4,"#9472ed")
-  ][clasp],a>=0);
-  const pts=[[819,83],[468,231],[858,278]];
-  if(test!=null){
-    const [x,y]=pts[test];
-    s+=placed(12,dot(x,y,42,gold,pen,4)+glyph(1,x,y,51),a>=0);
-  }
-  s+=tx(164,65,"Maker kit",35)+tx(164,101,"Prototype",23,muted);
-  return s+(a<0?legend(4):variants(a));
-}
-function whyTree(a){
-  const [root,lead,proof]=work.slice(15);
-  const chain=[["Parts arrived late.","Nobody fetched them."],["Boxes were packed twice.","Two helpers took one job."],["Boxes went to the wrong desk.","The teams used different routes."]];
-  const next=[["No one checked the tasks.","The team skipped its huddle.","No meeting time was agreed."],
-    ["The guide left out a step.","It used an old checklist.","Nobody updated the guide."],
-    ["The team had no practice.","Rehearsal was cancelled.","No time was set aside."]];
-  const steps=["Kits went out late",...(root==null?[]:chain[root]),...(lead==null?[]:next[lead])];
-  let s=pathD("M216 143H981V346H216","#ac98d2",9);
-  s+=many(6,j=>{
-    const x=j<3?32+j*392:32+(5-j)*392,y=j<3?42:244;
-    const t=steps[j];
-    const lines=(t||"").split(" ");let top="",bottom="";
-    for(const word of lines){if(!bottom&&top.length+word.length<=20)top+=word+" ";else bottom+=word+" ";}
-    return placed(j<3?15:16,flat(x,y,347,160,t?(j===0?"#ffd68e":j<=2?"#efe8ff":"#d0f5ed"):"#fffef9",20)+
-      tx(x+173,y+44,j?"Why "+j:"Problem",24,muted)+
-      (t?tx(x+173,y+(bottom?87:110),top,27)+tx(x+173,y+121,bottom,27):tx(x+173,y+114,"?",50,"#abb1c2")),a>=0&&j>0&&!!t);
-  });
-  if(a<0)return s+box(197,464,806,94,"#fff",20,pen)+glyph(5,255,511,54)+tx(629,523,"Check the cause  ·  "+choiceLabel(17,proof),33);
-  return s+variants(a);
+  return `<svg viewBox="0 0 640 330" fill="none" stroke="#332751" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${k===5?"":sky}${scenes[k]}</svg>`;
 }
 
-function trackGame(a,trial=false){
-  const track=Array.from({length:15},(_,v)=>[138+231*(v<5?v:v<10?9-v:v-10),111+188*Math.floor(v/5)]);
-  let s=pathD("M138 111H1062V299H138V487H1062","#35375a",26)+pathD("M138 111H1062V299H138V487H1062","#fff",16);
-  s+=track.map(([x,y],v)=>{
-    const i=[3,4,5].find(i=>work[i]===v);
-    const title=v===0?"Start":v===14?"Finish":String(v+1);
-    const tile=flat(x-88,y-73,176,146,i==null?(v===0||v===14?"#292a53":["#d7f2ed","#f8e3d9","#e5e0ff"][v%3]):accent(i),27);
-    const body=i==null?tx(x,y+12,title,35,v===0||v===14?"white":pen):glyph(parts[i].symbol,x,y-11,63)+tx(x,y+52,["Watch","All move","Boost"][i-3],23);
-    if(a>=0&&v>0&&v<14&&(i==null||i===a))return target(a,v,x-88,y-73,176,146,"Space "+(v+1),body,27);
-    return placed(i,tile+body,i!=null&&a>=0);
-  }).join("");
-  return s+many(2,j=>`<g class="pawn pawn${j}" transform="translate(${track[0][0]+(j?45:-45)} 55)">
-    ${pathD("M-23 24Q-28 18-9-14H9Q28 18 23 24Q0 35-23 24Z",pen,4,j?gold:mint)}
-    ${dot(0,-19,21,j?gold:mint,pen,4)}${dot(-6,-25,6,"white")}</g>`);
-}
-function controller(a){
-  const [add,grip,guard]=work.slice(6);
-  const shape="M351 238C351 62 480 71 600 71C720 71 849 62 849 238L855 298Q867 430 727 397L643 348H557L473 397Q333 430 345 298Z";
-  let s=box(325,351,558,65,"#d0d7f0",50)+pathD(shape,pen,guard==null?6:38,"#8fece1");
-  if(guard!=null)s+=placed(8,pathD(shape,[lilac,gold,peach][guard],27),a>=0);
-  s+=pathD("M398 174Q411 107 500 113","#d8fffa",19)+dot(598,224,111,pen)+dot(598,218,99,"#cf4459")+dot(598,202,97,peach,pen,4)+
-    pathD("M560 138Q600 114 640 138","#ffbdae",14)+pathD("M578 177 578 236 635 207Z",pen,5,"#fff");
-  if(grip!=null)s+=placed(7,[many(2,j=>box(370+374*j,211,84,136,"#178d91",38,pen,5)),
-    many(2,j=>many(4,n=>box(374+368*j,218+n*32,82,17,"#23818b",8,pen))),
-    pathD("M838 326C1074 166 1062 482 838 326",pen,27)+pathD("M838 326C1074 166 1062 482 838 326",mint,17)][grip],a>=0);
-  if(add!=null)s+=placed(6,box(697,106,106,81,pen,22)+[dot(750,146,25,gold)+dot(745,140,12,"#fff"),tx(750,157,"0:30",30,"white"),many(3,n=>box(717+25*n,126,14,40,mint,6))][add],a>=0);
-  return s+(a<0?legend(2):variants(a));
-}
-function classroom(a){
-  const cap=work[10];
-  let s=group(10,41,floor(a,true),.70)+flat(872,39,295,427,"white",25)+tx(1020,88,"Refill station",28);
-  const bottle=box(-39,-118,78,56,"#c7edf6",14,pen,5)+box(-77,-80,154,208,"#8bd6f3",46,pen,5)+
-    pathD("M-67 5Q-35-17 3 2T67 0V75Q66 118 30 118H-30Q-67 118-67 75Z","none",0,"#469bd2")+
-    pathD("M-54-39V59","#eafaff",11)+(cap==null?"":placed(10,box(-53,-142,106,44,lilac,9,pen,5)+[
-      box(-46,-158,91,24,peach,12,pen),many(4,n=>pathD(`M${-30+n*20}-130v21`,pen,6)),box(-24,-168,48,26,gold,6,pen)
-    ][cap],a>=0));
-  s+=group(1020,280,`<g class="bottle">${bottle}</g>`)+tx(1020,439,cap==null?"Test bottle":choiceLabel(10,cap),24,muted);
-  return s+(a===10?variants(a):legend(3));
-}
-function watch(a){
-  const [band,shell,key]=work.slice(12);
-  const colour=shell==null?"#d0d6e9":[peach,"#a1b4cc",mint][shell];
-  let s=box(380,103,466,304,"#cdd2ec",72);
-  s+=placed(12,box(481,15,238,435,band==null?"#dce1eb":lilac,57,pen,5)+
-    (band===0?many(15,i=>pathD(`M${503+i*13} 39V425`,"#856cda",5)):band===1?many(10,i=>dot(520+(i%5)*40,i<5?57:411,10,pen)):band===2?box(571,13,58,441,"#eef1ff",5,pen):""),a>=0&&band!=null);
-  s+=placed(13,flat(383,90,434,281,colour,71)+box(410,114,380,231,pen,54),a>=0&&shell!=null);
-  s+=tx(600,180,"MOVE LAB",29,"#b5b8fd")+pathD("M446 246h62l24-43 31 88 31-68 19 23h138",mint,10);
-  if(shell!=null)s+=flat(875,161,244,135,"#fff",24)+tx(997,201,"Sample case",24,muted)+tx(997,264,[19,28,16][shell]+" g",54);
-  if(key!=null)s+=placed(14,dot([383,600,817][key],key===1?293:228,51,gold,pen,6)+glyph(16,[383,600,817][key],key===1?293:228,56),a>=0);
-  return s+(a<0?legend(4):variants(a));
-}
-function testLab(a){
-  const [groupId,ab,obs]=work.slice(15);
-  const count=[58,82,71][groupId];
-  let s=flat(30,30,355,405,"#fff",23)+tx(206,91,"Survey",36);
-  s+=tx(206,134,groupId==null?"Pick an audience":choiceLabel(15,groupId),25,muted)+
-    dot(206,264,89,"none","#edf0f8",25);
-  if(count)s+=`<circle cx="206" cy="264" r="89" fill="none" stroke="#079983" stroke-width="25" stroke-dasharray="${5.592*count} 560" transform="rotate(-90 206 264)"/>`+tx(206,280,count+"%",46);
-  s+=tx(206,401,"Found sign-up easy",24);
-  s+=flat(412,30,754,405,"#fff",23)+tx(789,91,"Sign-up trial",36)+tx(789,133,"Example data · 100 players per version",24,muted);
-  s+=many(2,j=>{
-    const y=174+j*119,c=j?ab:null,n=j?[59,53,66][ab]:48;
-    return tx(476,y+39,j?"B":"A",34)+box(522,y-5,c===2?275:235,c===2?81:68,c===1?"#236753":"#5645c1",15)+
-      tx(c===2?660:640,y+(c===2?46:37),c===0?"Join the game":"Sign up",25,"white")+
-      box(832,y+8,270,19,"#e7e9f6",10)+(n?box(832,y+8,2.7*n,19,j?mint:lilac,10)+tx(832,y+64,n+" clicks",25,pen,"start"):tx(832,y+64,"Choose a change",24,muted,"start"));
-  });
-  return s+(a<0?legend(5):variants(a));
-}
-
-/* Assessment engine. Each submitted answer opens one piece of the current design. */
+/* ================= Assessment engine (shared by Level 2 and Level 3) =================
+   Needs from the theme part above: SECTIONS, UI, BTN, CORRECT_AT, REWARDS, PRIZE, COPY, stamp(), drawProg(),
+   drawBook(), drawCover(), drawResults(), introHTML(), milestoneHTML(), confirmHTML(), endHTML(). */
 const POINTS={"Recall/Understand":4,"Application":6,"HOTS":10};
 const TOTAL=QUESTIONS.length;                              // 18
 const NSEC=SECTIONS.length;                                // 6 sections of 3 questions
@@ -487,7 +256,7 @@ function intro(){
 function question(){
   const q=QUESTIONS[index],k=SEC_OF[index],u=UI[index];
   show("question","",BTN[u.k]||"Next");
-  book.innerHTML="";book.removeAttribute("aria-label");
+  drawBook(k,index,false);
   const again=isAnswered(index);                       // coming back to a question already answered: no waiting
   pad.className="pad";
   pad.innerHTML=`<div class="card ask" style="--c:${SECTIONS[k].col}">
@@ -513,13 +282,13 @@ function question(){
 function milestone(k){
   const done=START[k]+SIZE[k];
   show("milestone",`${SECTIONS[k].name} complete`,"Continue");
-  gallery(k);
+  drawBook(k,done,false);
   say(milestoneHTML(k,done));
   autoVO("m"+(k+1));
 }
 function confirmScreen(){
   show("confirm","Final submission","Confirm submit");
-  gallery(5);
+  drawBook(NSEC-1,TOTAL,false);
   say(confirmHTML());
   autoVO("submit");
 }
@@ -570,7 +339,6 @@ function show(name,label,button){
   drawProg();
 }
 function start(){
-  clearWork();
   index=0;
   answers=QUESTIONS.map(()=>null);
   order=QUESTIONS.map(arrangeOptions);
@@ -650,8 +418,14 @@ function levelBars(s){
 function next(){
   if(moving||nextBtn.disabled||nextBtn.hidden)return;
   if(screen==="intro")start();
-  else if(screen==="question")openDesign(index);
-  else if(screen==="design")leaveDesign();
+  else if(screen==="question"){
+    const i=index,k=SEC_OF[i];
+    glide(k,i+1,()=>{
+      index=i+1;
+      if(index>=TOTAL)confirmScreen();               // the last section goes straight to the submit page
+      else if(SEC_OF[index]!==k)milestone(k);else question();
+    });
+  }
   else if(screen==="milestone"){question();}
   else if(screen==="confirm"){$("bgm").pause();report();}     // the music stops, the voice stays on for the result
   else if(screen==="report"){end();$("helpBtn").disabled=true;}
@@ -659,13 +433,29 @@ function next(){
 // Back goes to the question before; the answer is still there and can be changed until you submit.
 function back(){
   if(moving)return;
-  if(screen==="design"){leaveDesign(true);return;}
   if(screen==="question"&&index>0){index--;question();}
   else if(screen==="milestone"){index--;question();}
   else if(screen==="confirm"){index=TOTAL-1;question();}
 }
+/* After each answer the progress block grows in beside the question and the question shrinks.
+   When the next question comes, it slides out again and the question fills the screen. These always play. */
 const EASE="cubic-bezier(.25,.9,.3,1)";
 const slideIn=el=>{if(el.animate)el.animate([{transform:"translateX(40px)",opacity:.2},{transform:"none",opacity:1}],{duration:500,easing:EASE});};
+function glide(k,done,go){
+  if(!pad.animate){go();return;}
+  moving=true;nextBtn.disabled=true;backBtn.disabled=true;
+  stopVO();
+  $("inp").inert=true;
+  $("status").querySelector("span").textContent="Answer saved";
+  drawBook(k,done,true);
+  book.querySelectorAll(".stamp.fresh").forEach(e=>{e.style.animationDelay=".7s";});
+  stage.classList.add("with-block");
+  setTimeout(()=>{
+    stage.classList.remove("with-block");
+    backBtn.disabled=false;moving=false;
+    go();slideIn(pad);
+  },2400);
+}
 const dialogOpen=()=>document.querySelector(".overlay:not([hidden])");
 const HAND='<svg class="hand" id="hand" viewBox="0 0 64 76" aria-hidden="true"><path d="M17 46V10a7 7 0 0 1 14 0v24c0-4 3-6 6-6s6 2 6 6c0-3 3-5 6-5s6 2 6 5c0-2 3-4 5-4s5 2 5 5v14c0 12-8 22-22 22h-4c-8 0-12-4-16-10L8 52c-2-3 0-7 4-7 3 0 5 2 5 4Z" fill="#fff" stroke="#14213d" stroke-width="4" stroke-linejoin="round"/><path d="M31 34v10M43 34v8M55 35v8" stroke="#14213d" stroke-width="3" stroke-linecap="round" fill="none"/></svg>';
 /* The hint: a hand shows what to do on this question. It taps, drags or holds, and says it in one line. */
@@ -692,9 +482,7 @@ function help(open){
   if(open&&moving)return;
   ov.hidden=!open;
   if(!open){ov.innerHTML="";$("helpBtn").focus();return;}
-  const designing=screen==="design";
-  const host=designing?panel:$("inp"),onQ=designing||(screen==="question"&&host);
-  const spec=designing?{from:"#token",to:".destination",t:"Drag the piece to a dashed space or tap a space. You can move it again."}:onQ?(HINT[UI[index].k]||{}):{};
+  const host=$("inp"),onQ=screen==="question"&&host,spec=onQ?(HINT[UI[index].k]||{}):{};
   const A=(onQ&&host.querySelector(spec.from||".opt"))||nextBtn;
   const B=onQ&&spec.to?host.querySelector(spec.to):null;
   const text=onQ?spec.t||"Tap your answer.":(screen==="intro"?"Press the green button to begin.":"Press the green button to carry on.");
@@ -725,239 +513,12 @@ function askRestart(open){
 function restart(){
   askRestart(false);
   clearTimeout(readTimer);
-  clearWork();
+  stage.classList.remove("with-block");
   index=0;answers=[];order=[];
   $("helpBtn").disabled=false;
   setSound(false);
   intro();
 }
-// The assessment and the design portfolio are separate. Replaying a question edits the same piece.
-let activePiece=0,unlocked=0,galleryPage=0,returnScreen="",pending=null,runId=0;
-const panel=$("designer");
-function clearWork(){
-  work.fill(null);
-  activePiece=unlocked=galleryPage=0;
-  pending=null;returnScreen="";
-  hideDesign();
-}
-function hideDesign(){
-  runId++;
-  panel.hidden=true;panel.innerHTML="";
-  document.querySelector(".app").inert=false;
-  stage.classList.remove("designing");
-  backBtn.disabled=false;
-  moving=false;
-}
-function drawCover(final=false){
-  if(final){gallery(0);return;}
-  const content=`<div class="projectCover"><div class="coverTitle"><small>YOUR DESIGN PROJECT</small><h2>${PROJECT}</h2></div>
-    <div class="coverPicture"><img src="img/project.png" alt="${LEVEL===2?"Makers trying robots and crafts in a school hall":"A game board with a buzzer and a wrist controller"}"></div>
-    <div class="mission">${LEVEL===2?'<img src="img/tink.png" alt="Tink">':icon(4)}
-    <div><strong>${MISSION}</strong><p>After each answer, place a new piece. Keep all six designs at the end.</p></div></div></div>`;
-  block(LEVEL===2?notebook(content):content,PROJECT+". "+MISSION);
-}
-function gallery(k){
-  galleryPage=k;
-  const browse=screen==="end"||screen==="confirm";
-  const info=SECTIONS[k];
-  const content=`<div class="showcase" style="--c:${info.col}">
-    <div class="galleryHead">${browse?'<button id="prevPage" aria-label="Previous design">‹</button>':""}
-      <div><small>${PROJECT} · ${k+1} / 6</small><h2>${esc(info.name)}</h2></div>
-      ${browse?'<button id="nextPage" aria-label="Next design">›</button>':""}</div>
-    <div class="printArt">${art(k)}</div>
-    <div class="choices">${many(3,n=>{
-      const i=k*3+n;
-      return `<div>${icon(parts[i].symbol)}${parts[i].name}<b>${esc(choiceLabel(i,work[i]))}</b></div>`;
-    })}</div>
-    <button class="action" id="editPage">${screen==="end"?"Save my six designs":"Edit this design"}</button>
-    </div>`;
-  block(LEVEL===2?notebook(content):content,info.name);
-  if(browse){
-    $("prevPage").onclick=()=>gallery((k+5)%6);
-    $("nextPage").onclick=()=>gallery((k+1)%6);
-  }
-  $("editPage").onclick=screen==="end"?savePortfolio:()=>openDesign(k*3+2,screen);
-}
-function savePortfolio(){
-  const pages=SECTIONS.map(({name},k)=>`<section><small>${esc(PROJECT)} · ${k+1} / 6</small>
-    <h2>${esc(name)}</h2>${art(k)}
-    ${many(3,j=>{
-      const i=k*3+j;
-      return `<p><b>${esc(parts[i].name)} · ${esc(choiceLabel(i,work[i]))}</b> &nbsp; ${esc(describe(i,work[i]))}</p>`;
-    })}</section>`).join("");
-  const html=`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>My designs · ${esc(PROJECT)}</title>
-    <style>body{font:17px/1.5 system-ui;color:#182644;background:#eff2fa;margin:0}section{max-width:920px;background:white;margin:26px auto;padding:4%;border-radius:22px;break-after:page}section:last-child{break-after:auto}svg{width:100%;height:auto}small{font-weight:bold;color:#5944a3}h2{margin:6px 0 18px}p{margin:.55em 0}@media print{body{background:white}section{margin:0 auto;padding:0;font-size:14px}}</style>${pages}</html>`;
-  const a=document.createElement("a");
-  a.href=URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8"}));
-  a.download=PROJECT.replaceAll(" ","-")+"-designs.html";
-  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),15000);
-}
-function openDesign(i,from="question"){
-  stopVO();
-  activePiece=i;unlocked=Math.max(unlocked,i+1);returnScreen=from;
-  screen="design";
-  document.querySelector(".app").inert=true;
-  stage.classList.add("designing");
-  panel.hidden=false;
-  backBtn.style.visibility="visible";
-  nextBtn.hidden=false;
-  nextBtn.textContent=from!=="question"?"Save changes":i===17?"Review":i%3===2?"Finish page":"Next question";
-  renderDesign();
-  panel.animate([{transform:"translateX(-102%)"},{transform:"translateX(0)"}],{duration:480,easing:EASE});
-  $("designName").focus({preventScroll:true});
-}
-function leaveDesign(backward=false){
-  if(moving||(!backward&&returnScreen==="question"&&work[index]==null))return;
-  const from=returnScreen,k=Math.floor(activePiece/3);
-  moving=true;runId++;pending=null;
-  nextBtn.disabled=backBtn.disabled=true;
-  panel.inert=true;
-  const slide=panel.animate([{transform:"translateX(0)"},{transform:"translateX(-102%)"}],{duration:410,easing:"ease-in"});
-  slide.onfinish=()=>{
-    panel.inert=false;hideDesign();
-    if(from!=="question"){
-      screen=from;
-      nextBtn.disabled=false;nextBtn.textContent=from==="confirm"?"Confirm submit":"Continue";
-      gallery(k);return;
-    }
-    if(backward){question();return;}
-    const prior=SEC_OF[index++];
-    if(index>=TOTAL)confirmScreen();
-    else if(SEC_OF[index]!==prior)milestone(prior);
-    else question();
-    slideIn(pad);
-  };
-}
-function renderDesign(){
-  const i=activePiece,k=Math.floor(i/3),s=SECTIONS[k],part=parts[i],p=work[i];
-  const placedCount=work.filter(v=>v!=null).length;
-  runId++;
-  const demo=LEVEL===3&&(k===1||(k===3&&work[10]!=null));
-  panel.innerHTML=`<div class="desk" style="--c:${s.col};--token:${accent(i)}">
-    <div class="canvas card">
-      <div class="sheetHead"><div><small>${PROJECT} &nbsp; / &nbsp; ${s.stage}</small>
-      <h1 id="designName" tabindex="-1">${s.name}</h1></div>
-      ${demo?`<button class="action" id="tryDesign">▶ &nbsp;${k===1?"Try a round":"Tilt bottle"}</button>`:`<div class="count">${placedCount} / 18 placed</div>`}</div>
-      <div id="surface">${art(k,i)}</div>
-      <div class="guidance" id="guidance" aria-live="polite">${p==null?"Drag the piece here or tap a dashed space.":esc(describe(i,p))}</div>
-    </div>
-    <aside class="rail card">
-      <small>${p==null?"New piece":"Editing your design"} · ${i+1} / 18</small>
-      <h2>${part.name}</h2>
-      <p class="brief">${esc(part.brief)}</p>
-      <button class="token" id="token" type="button" aria-label="Drag ${esc(part.name)} or tap to focus a destination">
-        <span>${icon(part.symbol)}</span><strong>${part.name}</strong><i aria-hidden="true">⠿</i>
-      </button>
-      <p class="instruction">${esc(part.action)}</p>
-      <div class="pieceTabs"><small>${returnScreen==="question"&&work[index]==null&&index!==i?"Select the new piece to finish":"Pieces on this page"}</small>
-      <div>${many(3,j=>{
-        const q=k*3+j,on=q===activePiece,earned=q<unlocked;
-        const waiting=earned&&work[q]==null&&!on;
-        return `<button data-edit="${q}" class="${waiting?"unplaced":""}" aria-label="${waiting?"New piece, ":""}${earned?esc(parts[q].name):"Locked piece"}" aria-pressed="${on}" ${earned?"":"disabled"} style="--chip:${accent(q)}">${earned?icon(parts[q].symbol):"?"}<span>${earned?esc(parts[q].name):"Locked"}</span></button>`;
-      })}</div></div>
-    </aside></div>`;
-  nextBtn.disabled=returnScreen==="question"&&work[index]==null;
-  panel.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{activePiece=+b.dataset.edit;renderDesign();$("token").focus();});
-  if(demo)$("tryDesign").onclick=k===1?playRound:tiltBottle;
-  linkSurface();
-}
-function place(v){
-  if(!panel.querySelector(`[data-target="${v}"]`))return;
-  work[activePiece]=v;
-  renderDesign();
-  const node=panel.querySelector(".chosen");
-  if(node){
-    node.focus({preventScroll:true});
-    node.animate([{opacity:.45},{opacity:1}],{duration:300});
-  }
-}
-function linkSurface(){
-  const token=$("token"),surface=$("surface");
-  token.onclick=e=>{if(e.detail===0||!pending)surface.querySelector(".destination")?.focus();};
-  for(const el of surface.querySelectorAll(".destination")){
-    el.onkeydown=e=>{
-      if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();place(+el.dataset.target);}
-    };
-    el.onclick=e=>{if(e.detail===0)place(+el.dataset.target);};
-  }
-  panel.onpointerdown=e=>{
-    if(moving||pending||!e.isPrimary||e.button!==0)return;
-    const node=e.target.closest("#token,[data-piece],[data-target]");
-    if(!node)return;
-    e.preventDefault();
-    const source=node.dataset.piece!=null?+node.dataset.piece:activePiece;
-    if(source!==activePiece){
-      activePiece=source;renderDesign();
-    }
-    pending={id:e.pointerId,x:e.clientX,y:e.clientY,drag:false,source,target:node.dataset.target};
-    panel.setPointerCapture(e.pointerId);
-  };
-  const point=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest(".destination");
-  panel.onpointermove=e=>{
-    if(!pending||pending.id!==e.pointerId)return;
-    if(!pending.drag&&Math.hypot(e.clientX-pending.x,e.clientY-pending.y)<8)return;
-    pending.drag=true;
-    if(!$("carry")){
-      panel.insertAdjacentHTML("beforeend",`<div id="carry" style="background:${accent(activePiece)}">${icon(parts[activePiece].symbol)}</div>`);
-    }
-    const r=panel.getBoundingClientRect();
-    $("carry").style.transform=`translate(${(e.clientX-r.left)/CTX.scale()-44}px,${(e.clientY-r.top)/CTX.scale()-55}px)`;
-    panel.querySelector(".aim")?.classList.remove("aim");
-    point(e)?.classList.add("aim");
-  };
-  const stop=()=>{
-    pending=null;$("carry")?.remove();panel.querySelector(".aim")?.classList.remove("aim");
-  };
-  panel.onpointerup=e=>{
-    if(!pending||pending.id!==e.pointerId)return;
-    const v=pending.drag?point(e)?.dataset.target:pending.target;
-    stop();
-    if(v!=null)place(+v);
-  };
-  panel.onpointercancel=panel.onlostpointercapture=stop;
-}
-function playRound(){
-  const id=++runId,players=[0,0],tokens=panel.querySelectorAll(".pawn");
-  $("tryDesign").disabled=true;
-  let turn=0,shared=false;
-  // Each board space gets a turn in the animation, including a shared extra move.
-  const tick=()=>{
-    if(id!==runId)return;
-    players[0]++;
-    if(shared||turn++%4!==0)players[1]++;
-    const space=players[0];
-    shared=space===work[4];
-    let action="";
-    if(space===work[3])action="Watch for hesitation";
-    if(shared)action="Both get an extra move";
-    if(space===work[5]&&players[1]<space){
-      players[1]=space;
-      action="Gold gets a boost and draws level";
-    }
-    tokens.forEach((token,j)=>{
-      const v=players[j],x=138+231*(v<5?v:v<10?9-v:v-10)+(j?45:-45);
-      token.setAttribute("transform",`translate(${x} ${55+188*Math.floor(v/5)})`);
-    });
-    if(space===14)action=players[1]===14?"Tie!":"Try moving a rule and compare the gap.";
-    $("guidance").textContent=`Teal ${space+1}   ·   Gold ${players[1]+1}     ${action}`;
-    if(space<14)setTimeout(tick,action?1000:300);
-    else $("tryDesign").disabled=false;
-  };
-  tick();
-}
-function tiltBottle(){
-  const id=++runId;
-  $("tryDesign").disabled=true;
-  $("guidance").textContent="Tilt the sample. Watch the cap. Would the seal stay shut in a bag?";
-  const b=panel.querySelector(".bottle");
-  b.style.transformBox="fill-box";b.style.transformOrigin="center";
-  b.animate([{transform:"rotate(0)"},{transform:"rotate(110deg)"},{transform:"rotate(110deg)"},{transform:"rotate(0)"}],{duration:1650,easing:"ease-in-out"}).onfinish=()=>{
-    if(id!==runId)return;
-    $("tryDesign").disabled=false;
-    $("guidance").textContent="Next test · "+describe(10,work[10]);
-  };
-}
-
 nextBtn.onclick=next;
 backBtn.onclick=back;
 $("helpBtn").onclick=()=>help(true);
@@ -975,7 +536,6 @@ addEventListener("keydown",e=>{
     }
     return;
   }
-  if(screen==="design"&&e.target.closest?.(".destination"))return;
   const pick={1:0,2:1,3:2}[e.key];
   if(pick!==undefined&&!e.ctrlKey&&!e.metaKey&&!e.altKey)choose(pick);
   else if(e.key==="Enter"&&!e.repeat&&!(e.target.closest&&e.target.closest("button"))){e.preventDefault();next();}
